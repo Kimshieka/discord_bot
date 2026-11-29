@@ -148,6 +148,9 @@ DEFAULT_GROUP = "sunhi"
 tts_group = {}    # user_id -> VOICE_GROUPS의 key   (사람마다 개별)
 tts_speed = {}    # user_id -> "느리게" / "보통" / "빠르게"
 
+# 이 글자 수를 넘는 글은 TTS로 읽지 않고 건너뜀 (너무 긴 글 방지)
+TTS_MAX_CHARS = 300
+
 # engine: edge | fish.  fish는 API 키가 있을 때만 선택지에 나타남.
 # 아래 '등록 순서'가 !목소리 패널 드롭다운에 보이는 순서입니다.
 VOICE_GROUPS = {
@@ -180,6 +183,39 @@ VOICE_GROUPS = {
     # ── edge (무료·온라인) 한국어 음성 (순서 무관) ──
     "sunhi":  {"label": "선히 (여성·edge)", "engine": "edge", "voice": "ko-KR-SunHiNeural"},
     "hyunsu": {"label": "현수 (남성·edge)", "engine": "edge", "voice": "ko-KR-HyunsuMultilingualNeural"},
+}
+
+# 메시지에 링크(유튜브 등)가 있을 때, 보이스마다 다르게 읽을 멘트.
+# 키는 VOICE_GROUPS와 동일. 각 값은 멘트 3개 리스트이며, 그 중 하나를 랜덤으로 읽음.
+# 형식:  "key": ["멘트1", "멘트2", "멘트3"],
+# 비어 있거나 키가 없는 보이스는 DEFAULT_LINK_LINE을 사용.
+DEFAULT_LINK_LINE = "링크를 보냈어요."
+LINK_LINES = {
+    "gregor":     ["관리자양반. 이거 한번 봐봐.","이거 한번 봐볼래?","흥미로운게 있길래. 가져와봤어"],
+    "rodya":      ["단테, 단테, 링크 확인해 봐.","단테, 이거 꽤 흥미로운데?","재미있는걸 가져왔다구~"],
+    "sinclair":   ["이, 이거 한 번, 봐주실래요..?","혹시, 이런 거에, 관심.. 있으신가요?","여기... 링크요"],
+    "yisang":     ["흥미로운 것을 발견하였네","이것을 보며 어떤 생각이 드는지 퍽 궁금하오","잠시 이것 좀 보지 않겠는가"],
+    "ishmael":    ["이거나 한번 보시죠","이번에도 제가 보내드린 자료. 무시하진 않으실 거죠?","참고할 만한 자료에요"],
+    "heathcliff": ["야. 이거나 봐라.","흥. 한번 확인해 봐","이봐, 한번 확인해보지?"],
+    "quixote":    ["이 얼마나 흥미진진한 발견이란 말인가!!","정의로운 지식의 탐구를 위하여!!","해결사의 영상이라네!!!"],
+    "hongru":     ["한번 확인해보지 않으실래요?","꽤 재미있는 자료랍니다","와아~ 재미있는 영상이에요"],
+    "ryoshu":     ["링.크","확.인","안 열어보면, 벤다"],
+    "meursault":  ["링크를 전송했다","확인할만한 자료다.","열람을 권장한다."],
+    "otis":       ["관리자님, 이 자료를 한 번 읽어보시죠.","유용할 가능성이 높은 자료입니다.","열람을 권장드립니다. 관리자님."],
+    "faust_fish": ["파우스트는 이 링크를 열람하길 추천합니다.","단테, 한 번 확인해 보시겠습니까.","흥미롭군요. 여러분께도 공유하겠습니다."],
+    "vergilius":  ["흥미가 없어도 열람하도록 하십시오.","이 정도는 읽어두는게 좋을겁니다.","읽어보시지요."],
+    "ricardo":    ["하! 꽤 괜찮은 자료인데.","링크. 보냈다.","확인 안 하면 장부에 적는다."],
+    "ahab":       ["링크를 확인하러 간다!","링크를 보냈다!","모두! 링크를 확인해라!"],
+    "gasichun":   ["이거 한번 보던가.","확인 안 해도 난 모른다?","궁금하면, 열어 봐."],
+    "noehoeng":   ["아따... 야무진 걸로 가져왔시야..","재미진 거 가져왔는디.. 함 볼텨?","시방 안 보면은 쪼까 섭섭할 것인디..."],
+    "valentina":  ["링크나 보던가.","야. 한번 볼래?","하... 씨발, 좀 봐보라고."],
+    "lucio":      ["팔레르모를 익힌 제 링크가 유리합니다.","링크를 확인해 보시죠","닭갈비 레시피는 아닙니다."],
+    "ruien":      ["딸. 이거 한 번 봐봐.","지령이 보라고 하는 링크란다.","한번 확인해 보지 않겠니."],
+    "sora":       ["지, 지령이 확인해 보라고 해요..","리, 링크를 보내도 될까요?","이, 이걸 보내면, 친해질 수 있을까요?"],
+    "callisto":   ["아아... 정말, 예술적인 자료에요","흥미로운 작품이에요.","편도체가, 울릴 자료랍니다."],
+    "albina":     ["파시아도 재밌다고 한 링크야.","내가 보낸 링크를 봐주지 않을래?"],
+    "sunhi":      ["링크를 보냈어요"],
+    "hyunsu":     ["링크를 보냈어요"],
 }
 
 EDGE_RATE = {"느리게": "-25%", "보통": "+0%", "빠르게": "+25%"}
@@ -240,14 +276,15 @@ _EMOJI_RE = re.compile(r"<a?:\w+:\d+>")
 
 
 def clean_text(message: discord.Message) -> str:
-    """멘션은 이름으로, 링크는 '링크'로 바꾸고 커스텀 이모지는 제거, 200자 제한."""
+    """멘션은 이름으로 바꾸고, 링크와 커스텀 이모지는 제거.
+    (링크가 있었는지는 read_aloud에서 따로 보고 보이스별 멘트를 붙임)"""
     text = message.content
     for user in message.mentions:
         text = text.replace(f"<@{user.id}>", user.display_name)
         text = text.replace(f"<@!{user.id}>", user.display_name)
     text = _EMOJI_RE.sub("", text)
-    text = _URL_RE.sub("링크", text)
-    return text.strip()[:200]
+    text = _URL_RE.sub("", text)
+    return text.strip()
 
 
 async def synthesize(text: str, path: str, user_id: int):
@@ -472,7 +509,19 @@ async def read_aloud(message: discord.Message):
         return
 
     text = clean_text(message)
+
+    # 링크(유튜브 등)가 있으면 글쓴이가 고른 보이스별 멘트를 랜덤으로 붙임
+    if _URL_RE.search(message.content):
+        g = tts_group.get(message.author.id, DEFAULT_GROUP)
+        lines = LINK_LINES.get(g) or []
+        line = random.choice(lines) if lines else DEFAULT_LINK_LINE
+        text = f"{text} {line}".strip() if text else line
+
     if not text:
+        return
+
+    # 너무 긴 글은 읽지 않고 건너뜀
+    if len(text) > TTS_MAX_CHARS:
         return
 
     # 사람이 있는 음성 채널이 있으면 자동 입장 (없으면 읽지 않음)
