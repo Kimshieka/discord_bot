@@ -1,0 +1,11 @@
+# 디스코드 봇 의존성 (버전 고정)
+# davey는 0.2.0에서 무음 버그가 있어 0.1.7로 고정함 (discord.py 2.7.1과 호환)
+# 설치: python -m pip install -r requirements.txt
+discord.py[voice]==2.7.1
+davey==0.1.7
+edge-tts
+python-dotenv
+# fish.audio TTS 호출용 (synth_fish)
+httpx
+# AI 질문 응답(Gemini). .env 에 GEMINI_API_KEY 필요 (aistudio.google.com 무료 발급)
+google-genai
