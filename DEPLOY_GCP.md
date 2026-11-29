@@ -62,19 +62,30 @@ ffmpeg -version      # 버전 뜨면 OK
 
 ---
 
-## 5. 코드 올리기
+## 5. 코드 올리기 (비공개 레포: https://github.com/Kimshieka/discord_bot)
 
-### 방법 A) GitHub를 쓴다면 (권장)
+레포가 **비공개**라 인증이 필요합니다. 서버에 `gh`(GitHub CLI)를 깔고 로그인한 뒤 받는 게 제일 쉬워요.
 > `.gitignore`에 `.env`가 있어 토큰은 깃에 안 올라갑니다. .env는 서버에서 따로 만듭니다(6단계).
 
 ```bash
+# ① 서버에 gh 설치
+sudo apt install -y gh
+
+# ② 로그인 (브라우저 인증) — 내 PC에서 했던 것과 같은 방식
+gh auth login --git-protocol https --web
+#   → 터미널에 뜨는 8자리 코드 복사 → 내 노트북 브라우저에서 github.com/login/device 에 붙여넣고 승인
+
+# ③ 코드 받기
 cd ~
-git clone https://github.com/<본인계정>/<레포>.git discord_bot
+gh repo clone Kimshieka/discord_bot discord_bot
 cd discord_bot
 ```
 
-### 방법 B) 깃 없이 파일 업로드
-브라우저 SSH 창 우측 상단의 **⚙️(톱니) → 파일 업로드**로 프로젝트 파일들을 올린 뒤, `~/discord_bot` 폴더에 모아두세요. (윈도우에서 만든 `.venv` 폴더는 올리지 말 것 — 서버에서 새로 만듭니다.)
+> `sudo apt install gh` 가 "패키지를 찾을 수 없음"이면, GitHub 공식 저장소 추가가 필요합니다:
+> https://github.com/cli/cli/blob/trunk/docs/install_linux.md 의 "Debian, Ubuntu Linux" 명령을 먼저 실행하세요.
+
+### (대안) 깃 없이 파일 업로드
+브라우저 SSH 창 우측 상단의 **⚙️(톱니) → 파일 업로드**로 프로젝트 파일들을 올린 뒤 `~/discord_bot`에 모아두세요. (윈도우에서 만든 `.venv`는 올리지 말 것 — 서버에서 새로 만듭니다.) 단, 이 방법은 나중에 업데이트할 때마다 다시 올려야 해서 번거롭습니다.
 
 ---
 
